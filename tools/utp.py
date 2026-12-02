@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACK = Path("addons/underground-tech-pack")
 LAB = Path("worlds/underground-tech-pack-lab/behavior-pack")
 IDENTIFIER = "steelwater_utp:navy_metal"
-VERSION = (0, 1, 1)
-ASSETS = {
+VERSION = (0, 1, 3)
+CORE_METALS = {
     "navy_metal": "UTP Navy Metal",
     "smooth_navy_metal": "UTP Smooth Navy Metal",
     "reinforced_panel": "UTP Reinforced Gunmetal",
@@ -28,6 +28,12 @@ ASSETS = {
     "vent_panel": "UTP Vent Panel",
     "hazard_panel": "UTP Warning Accent",
 }
+PIPE_PROTOTYPES = {
+    "straight_pipe": "UTP Straight Pipe",
+    "elbow_pipe": "UTP Elbow Pipe",
+    "supported_straight_pipe": "UTP Supported Straight Pipe",
+}
+ASSETS = CORE_METALS | PIPE_PROTOTYPES
 SYMBOLS = {"N": "navy_metal", "G": "gunmetal", "S": "dull_steel", "T": "dark_trim", "A": "amber"}
 
 
@@ -82,7 +88,7 @@ def asset_sheet(root=ROOT):
                 '<rect width="840" height="480" fill="#101820"/>',
                 '<g font-family="sans-serif" fill="#E2E9EE">',
                 '<text x="20" y="28" font-size="18">Core Metal Building Set · source artwork (not in-game evidence)</text>']
-    for i, (asset, label) in enumerate(ASSETS.items()):
+    for i, (asset, label) in enumerate(CORE_METALS.items()):
         x, y = 20 + (i % 4) * 210, 48 + (i // 4) * 210
         rows = (root / PACK / "art" / (asset + ".pixels")).read_text().splitlines()
         for row, pixels in enumerate(rows):
@@ -123,7 +129,8 @@ def validate(root=ROOT):
         for path in (root / folder).rglob("*.json"):
             read_json(path)
     blocks = list((pack / "behavior-pack/blocks").glob("*.json"))
-    require({path.stem for path in blocks} == set(ASSETS), "Expected exactly the eight M1 blocks")
+    require(CORE_METALS.keys() <= {path.stem for path in blocks}, "Expected all eight M1 blocks")
+    require({path.stem for path in blocks} == set(ASSETS), "Expected exactly the cataloged blocks")
     atlas = read_json(pack / "resource-pack/textures/terrain_texture.json")
     sounds = read_json(pack / "resource-pack/blocks.json")
     labels = (pack / "resource-pack/texts/en_US.lang").read_text().splitlines()
@@ -135,20 +142,29 @@ def validate(root=ROOT):
         block_file = read_json(path)
         require(block_file["format_version"] == "1.21.80", "Unexpected block format")
         block = block_file["minecraft:block"]
-        require(set(block) == {"description", "components"}, "Unexpected block behavior; review decorative-only scope")
-        require(block["description"] == {"identifier": identifier, "menu_category": {"category": "construction"}},
+        prototype = asset in PIPE_PROTOTYPES
+        expected_keys = {"description", "components"}
+        if prototype:
+            expected_keys.add("permutations")
+        require(set(block) == expected_keys, "Unexpected block behavior; review decorative-only scope")
+        description = block["description"]
+        require(description["identifier"] == identifier and description["menu_category"] == {"category": "construction"},
                 "Block identifier or Creative discovery changed")
         components = block["components"]
         require(set(components) == {"minecraft:geometry", "minecraft:material_instances", "minecraft:collision_box",
                                     "minecraft:selection_box", "minecraft:destructible_by_mining",
                                     "minecraft:destructible_by_explosion", "minecraft:light_dampening"},
                 "Unexpected component; review decorative-only scope")
-        require(components["minecraft:geometry"] == "minecraft:geometry.full_block", "Expected full cube")
-        require(components["minecraft:collision_box"] is True and components["minecraft:selection_box"] is True,
-                "Blocks must have full-cube collision and selection")
+        if prototype:
+            validate_pipe(pack, asset, block)
+        else:
+            require(set(description) == {"identifier", "menu_category"}, "Unexpected core metal states")
+            require(components["minecraft:geometry"] == "minecraft:geometry.full_block", "Expected full cube")
+            require(components["minecraft:collision_box"] is True and components["minecraft:selection_box"] is True,
+                    "Core metals must have full-cube collision and selection")
         require(components["minecraft:destructible_by_mining"] == {"seconds_to_destroy": 3}
                 and components["minecraft:destructible_by_explosion"] == {"explosion_resistance": 6}
-                and components["minecraft:light_dampening"] == 15, "Unexpected physical behavior")
+                and components["minecraft:light_dampening"] == (0 if prototype else 15), "Unexpected physical behavior")
         texture_key = "steelwater_utp_" + asset
         require(components["minecraft:material_instances"] == {"*": {"texture": texture_key, "render_method": "opaque"}},
                 "Expected one opaque material on all faces")
@@ -163,6 +179,102 @@ def validate(root=ROOT):
     require((pack / "art/palette.svg").read_text() == palette_svg(root), "Palette sheet stale; run render")
     require((pack / "art/blocks.svg").read_text() == asset_sheet(root), "Asset sheet stale; run render")
     require(not (root / LAB / "functions/tick.json").exists(), "Lab setup must be manual")
+
+
+def validate_pipe(pack, asset, block):
+    components = block["components"]
+    model_path = pack / "resource-pack/models/blocks" / (asset + ".geo.json")
+    models = read_json(model_path)["minecraft:geometry"]
+    geometry = "geometry.steelwater_utp." + asset
+    by_id = {model["description"]["identifier"]: model for model in models}
+    require(len(by_id) == len(models) and geometry in by_id
+            and components["minecraft:geometry"] == geometry, "Pipe geometry reference mismatch")
+    for model in models:
+        require(model["description"]["texture_width"] == model["description"]["texture_height"] == 16,
+                "Expected a 16×16 pipe texture")
+    position = {"minecraft:placement_position": {"enabled_states": ["minecraft:block_face"]}}
+    direction = {"minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"]}}
+    expected = position if asset == "straight_pipe" else position | direction
+    require(block["description"]["traits"] == expected, "Unexpected pipe placement states")
+    require(set(block["description"]) == {"identifier", "menu_category", "traits"},
+            "Unexpected pipe description")
+    validate_pipe_bounds(components, by_id[geometry])
+    rules = block["permutations"]
+    if asset == "straight_pipe":
+        faces = {"north": [0, 0, 0], "south": [0, 0, 0],
+                 "east": [0, 90, 0], "west": [0, 90, 0],
+                 "up": [90, 0, 0], "down": [90, 0, 0]}
+        expected_rules = {
+            f"query.block_state('minecraft:block_face') == '{face}'": {
+                "minecraft:transformation": {"rotation": rotation}
+            } for face, rotation in faces.items()
+        }
+        require(len(rules) == len(faces) and
+                {rule["condition"]: rule["components"] for rule in rules} == expected_rules,
+                "Unexpected unsupported straight pipe orientations")
+        return
+    validate_pipe_placements(asset, rules, by_id)
+
+
+def validate_pipe_bounds(components, model):
+    box = components["minecraft:collision_box"]
+    require(box == components["minecraft:selection_box"], "Pipe collision and selection must match")
+    cubes = [cube for bone in model["bones"] for cube in bone["cubes"]]
+    for axis, center in enumerate((0, 8, 0)):
+        start = min(cube["origin"][axis] for cube in cubes)
+        end = max(cube["origin"][axis] + cube["size"][axis] for cube in cubes)
+        require(center - 8 <= start < end <= center + 8, "Pipe geometry leaves its block")
+        require(box["origin"][axis] == start and box["size"][axis] == end - start,
+                "Pipe bounds must enclose the geometry")
+
+
+def validate_pipe_placements(asset, rules, models):
+    cardinal = ("north", "east", "south", "west")
+    opposite = {"north": "south", "east": "west", "south": "north", "west": "east",
+                "up": "down", "down": "up"}
+    axes = {"north": 2, "east": 0, "south": 2, "west": 0, "up": 1, "down": 1}
+    boundary = {"north": -8, "east": 8, "south": 8, "west": -8, "up": 16, "down": 0}
+    centers = (0, 8, 0)
+    seen = set()
+    used = set()
+    clause_pattern = (r"\(query.block_state\('minecraft:block_face'\) == '(\w+)' && "
+                      r"query.block_state\('minecraft:cardinal_direction'\) == '(\w+)'\)")
+    for rule in rules:
+        components = rule["components"]
+        require(set(components) == {"minecraft:geometry", "minecraft:collision_box",
+                                    "minecraft:selection_box"}, "Unexpected pipe permutation components")
+        model_id = components["minecraft:geometry"]
+        require(model_id in models, "Unknown pipe permutation geometry")
+        used.add(model_id)
+        model = models[model_id]
+        validate_pipe_bounds(components, model)
+        cross_sections = {}
+        for face, axis in axes.items():
+            for bone in model["bones"]:
+                for cube in bone["cubes"]:
+                    origin, size = cube["origin"], cube["size"]
+                    if boundary[face] in (origin[axis], origin[axis] + size[axis]):
+                        cross_sections.setdefault(face, []).append([
+                            (origin[i] - centers[i], size[i]) for i in range(3) if i != axis
+                        ])
+        for clause in rule["condition"].split(" || "):
+            match = re.fullmatch(clause_pattern, clause)
+            require(match is not None, "Invalid pipe placement predicate")
+            face, heading = match.groups()
+            require(face in axes and heading in cardinal and (face, heading) not in seen,
+                    "Invalid or overlapping pipe placement states")
+            seen.add((face, heading))
+            if asset == "elbow_pipe":
+                turn = cardinal[(cardinal.index(heading) + 1) % len(cardinal)]
+                ports = {heading if face in cardinal else opposite[face], turn}
+                mount = {}
+            else:
+                along = "up" if axes[face] == axes[heading] else heading
+                ports = {along, opposite[along]}
+                mount = {opposite[face]: [[(-4, 8), (-4, 8)]]}
+            expected = {port: [[(-3, 6), (-3, 6)]] for port in ports} | mount
+            require(cross_sections == expected, "Pipe port or mounting geometry does not match placement")
+    require(len(seen) == 24 and used == models.keys(), "Incomplete pipe placement coverage")
 
 
 def archive(entries):

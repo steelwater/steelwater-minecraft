@@ -1,0 +1,217 @@
+{
+  "format_version": "1.21.80",
+  "minecraft:block": {
+    "description": {
+      "identifier": "steelwater_utp:supported_straight_pipe",
+      "menu_category": {
+        "category": "construction"
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ]
+        },
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "steelwater_utp_supported_straight_pipe",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [-4, 0, -8],
+        "size": [8, 11, 16]
+      },
+      "minecraft:selection_box": {
+        "origin": [-4, 0, -8],
+        "size": [8, 11, 16]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:light_dampening": 0
+    },
+    "permutations": [
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'north' && query.block_state('minecraft:cardinal_direction') == 'north') || (query.block_state('minecraft:block_face') == 'north' && query.block_state('minecraft:cardinal_direction') == 'south')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.north_y",
+          "minecraft:collision_box": {
+            "origin": [-4, 0, -3],
+            "size": [8, 16, 11]
+          },
+          "minecraft:selection_box": {
+            "origin": [-4, 0, -3],
+            "size": [8, 16, 11]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'north' && query.block_state('minecraft:cardinal_direction') == 'east') || (query.block_state('minecraft:block_face') == 'north' && query.block_state('minecraft:cardinal_direction') == 'west')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.north_x",
+          "minecraft:collision_box": {
+            "origin": [-8, 4, -3],
+            "size": [16, 8, 11]
+          },
+          "minecraft:selection_box": {
+            "origin": [-8, 4, -3],
+            "size": [16, 8, 11]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'east' && query.block_state('minecraft:cardinal_direction') == 'north') || (query.block_state('minecraft:block_face') == 'east' && query.block_state('minecraft:cardinal_direction') == 'south')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.east_z",
+          "minecraft:collision_box": {
+            "origin": [-8, 4, -8],
+            "size": [11, 8, 16]
+          },
+          "minecraft:selection_box": {
+            "origin": [-8, 4, -8],
+            "size": [11, 8, 16]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'east' && query.block_state('minecraft:cardinal_direction') == 'east') || (query.block_state('minecraft:block_face') == 'east' && query.block_state('minecraft:cardinal_direction') == 'west')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.east_y",
+          "minecraft:collision_box": {
+            "origin": [-8, 0, -4],
+            "size": [11, 16, 8]
+          },
+          "minecraft:selection_box": {
+            "origin": [-8, 0, -4],
+            "size": [11, 16, 8]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'south' && query.block_state('minecraft:cardinal_direction') == 'north') || (query.block_state('minecraft:block_face') == 'south' && query.block_state('minecraft:cardinal_direction') == 'south')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.south_y",
+          "minecraft:collision_box": {
+            "origin": [-4, 0, -8],
+            "size": [8, 16, 11]
+          },
+          "minecraft:selection_box": {
+            "origin": [-4, 0, -8],
+            "size": [8, 16, 11]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'south' && query.block_state('minecraft:cardinal_direction') == 'east') || (query.block_state('minecraft:block_face') == 'south' && query.block_state('minecraft:cardinal_direction') == 'west')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.south_x",
+          "minecraft:collision_box": {
+            "origin": [-8, 4, -8],
+            "size": [16, 8, 11]
+          },
+          "minecraft:selection_box": {
+            "origin": [-8, 4, -8],
+            "size": [16, 8, 11]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'west' && query.block_state('minecraft:cardinal_direction') == 'north') || (query.block_state('minecraft:block_face') == 'west' && query.block_state('minecraft:cardinal_direction') == 'south')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.west_z",
+          "minecraft:collision_box": {
+            "origin": [-3, 4, -8],
+            "size": [11, 8, 16]
+          },
+          "minecraft:selection_box": {
+            "origin": [-3, 4, -8],
+            "size": [11, 8, 16]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'west' && query.block_state('minecraft:cardinal_direction') == 'east') || (query.block_state('minecraft:block_face') == 'west' && query.block_state('minecraft:cardinal_direction') == 'west')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.west_y",
+          "minecraft:collision_box": {
+            "origin": [-3, 0, -4],
+            "size": [11, 16, 8]
+          },
+          "minecraft:selection_box": {
+            "origin": [-3, 0, -4],
+            "size": [11, 16, 8]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'up' && query.block_state('minecraft:cardinal_direction') == 'north') || (query.block_state('minecraft:block_face') == 'up' && query.block_state('minecraft:cardinal_direction') == 'south')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe",
+          "minecraft:collision_box": {
+            "origin": [-4, 0, -8],
+            "size": [8, 11, 16]
+          },
+          "minecraft:selection_box": {
+            "origin": [-4, 0, -8],
+            "size": [8, 11, 16]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'up' && query.block_state('minecraft:cardinal_direction') == 'east') || (query.block_state('minecraft:block_face') == 'up' && query.block_state('minecraft:cardinal_direction') == 'west')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.up_x",
+          "minecraft:collision_box": {
+            "origin": [-8, 0, -4],
+            "size": [16, 11, 8]
+          },
+          "minecraft:selection_box": {
+            "origin": [-8, 0, -4],
+            "size": [16, 11, 8]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'down' && query.block_state('minecraft:cardinal_direction') == 'north') || (query.block_state('minecraft:block_face') == 'down' && query.block_state('minecraft:cardinal_direction') == 'south')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.down_z",
+          "minecraft:collision_box": {
+            "origin": [-4, 5, -8],
+            "size": [8, 11, 16]
+          },
+          "minecraft:selection_box": {
+            "origin": [-4, 5, -8],
+            "size": [8, 11, 16]
+          }
+        }
+      },
+      {
+        "condition": "(query.block_state('minecraft:block_face') == 'down' && query.block_state('minecraft:cardinal_direction') == 'east') || (query.block_state('minecraft:block_face') == 'down' && query.block_state('minecraft:cardinal_direction') == 'west')",
+        "components": {
+          "minecraft:geometry": "geometry.steelwater_utp.supported_straight_pipe.down_x",
+          "minecraft:collision_box": {
+            "origin": [-8, 5, -4],
+            "size": [16, 11, 8]
+          },
+          "minecraft:selection_box": {
+            "origin": [-8, 5, -4],
+            "size": [16, 11, 8]
+          }
+        }
+      }
+    ]
+  }
+}
