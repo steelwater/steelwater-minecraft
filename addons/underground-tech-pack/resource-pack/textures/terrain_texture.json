@@ -33,6 +33,9 @@
     },
     "steelwater_utp_elbow_pipe": {
       "textures": "textures/blocks/elbow_pipe"
+    },
+    "steelwater_utp_supported_straight_pipe": {
+      "textures": "textures/blocks/supported_straight_pipe"
     }
   }
 }

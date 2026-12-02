@@ -15,6 +15,8 @@ Meaningful changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ### Fixed
 
+- Underground Tech Pack 0.1.3 adds a supported straight pipe for running along intact mounting surfaces and expands elbows to all 12 perpendicular bends. The development lab demonstrates the new orientations.
+
 - Pending Android add-on imports reconnect after screen rotation, keep selection disabled during copying, and consume the result once from a resumed screen.
 - Restoring an interrupted import without its in-memory operation shows an accurate retry message.
 

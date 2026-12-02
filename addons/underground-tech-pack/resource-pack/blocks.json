@@ -29,5 +29,8 @@
   },
   "steelwater_utp:elbow_pipe": {
     "sound": "metal"
+  },
+  "steelwater_utp:supported_straight_pipe": {
+    "sound": "metal"
   }
 }

@@ -39,3 +39,22 @@ No Android device was attached, so the Minecraft version, device model, screensh
 | Launcher | Check success once, cancel and retry. Time the copy/load. If copying exceeds three seconds, rotate and force-stop/reopen during copying in separate attempts | NOT TESTED |
 
 The [M1 device checklist](m1-validation.md) remains pending. If geometry or orientation fails in Bedrock, isolate the failing state before implementing the tee, cap, valve, conduit, utility box and drain.
+
+## 0.1.3 placement retest
+
+The [owner’s 0.1.2 report](https://github.com/steelwater/steelwater-minecraft/pull/6#issuecomment-7336728814) passed import, inventory, rendering, basic placement and the lab command. It also confirmed a tested straight-to-elbow join after temporarily removing the wall. Convenient placement alongside the intact wall failed. The 0.1.3 iteration retains the original straight pipe and adds a supported variant. Both updated blocks use native placement states to select pre-oriented geometry and matching bounds. The validator reads the selected models and checks actual boundary cross sections for all 24 face-and-heading pairs per block.
+
+Build with the reproduction commands above. The current files in `dist/` are:
+
+| Package | SHA-256 |
+| --- | --- |
+| `underground-tech-pack-0.1.3.mcaddon` | `9563f8ddc9249fdbc199b2effcf8116f1d4b91948200d0bcee4c91b01767925c` |
+| `underground-tech-pack-0.1.3-dev.mcaddon` | `2f28dccbeb82b2ee8af6f205074dcefb8b1210dc2f4a4ce0cc4af9d5c36162fd` |
+
+1. Import the dev package in a new dedicated Creative world, activate all three packs with experiments off and find all 11 UTP entries. Teleport with `/tp @s 88 90 5` and run `/function utp/m2`. Press **Enter** to submit each command on the tested Android setup.
+2. Make a wall running east–west on the south side of your work area. On its north face, place an elbow facing north, a supported straight facing east, and an elbow facing south in adjacent cells from west to east. Use an angle or tap placement to target the wall while keeping the intended heading. The middle pipe should join both elbows with the filler wall intact.
+3. On the same wall, face into the wall to place a vertical supported run. On a floor and under a ceiling, place supported pipes facing east and north to check both axes. The bracket plate should sit flush to the clicked surface and the ends should remain centered.
+4. Use the lab grid to compare each one of the four horizontal and eight vertical bends with your manual placement. Check outlines, collision, bright/dim visibility and save/reopen. Single-box bounds deliberately include the empty inside elbow corner and space beside the bracket stem at the retained baseline. Record whether those approximations interfere with building.
+5. Record Android and Minecraft versions, package checksum and screenshots. The new build’s device results are **NOT TESTED**. The T-junction follows prototype acceptance, then the other five families.
+
+[Microsoft’s collision component reference](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_collision_box) documents the newer format requirements for multipart bounds.

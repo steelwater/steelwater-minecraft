@@ -27,8 +27,8 @@ class CoreMetalTests(unittest.TestCase):
         first = {p.name: p.read_bytes() for p in destination.iterdir()}
         utp.build(self.root)
         self.assertEqual(first, {p.name: p.read_bytes() for p in destination.iterdir()})
-        for name, expected in (("underground-tech-pack-0.1.2.mcaddon", 2),
-                               ("underground-tech-pack-0.1.2-dev.mcaddon", 3)):
+        for name, expected in (("underground-tech-pack-0.1.3.mcaddon", 2),
+                               ("underground-tech-pack-0.1.3-dev.mcaddon", 3)):
             with zipfile.ZipFile(destination / name) as outer:
                 self.assertEqual(len(outer.namelist()), expected)
                 self.assertIsNone(outer.testzip())
@@ -124,7 +124,8 @@ class CoreMetalTests(unittest.TestCase):
                                ("elbow_pipe", {(2, -8), (0, 8)})):
             with self.subTest(name=name):
                 path = self.root / utp.PACK / f"resource-pack/models/blocks/{name}.geo.json"
-                model, = utp.read_json(path)["minecraft:geometry"]
+                model = next(model for model in utp.read_json(path)["minecraft:geometry"]
+                             if model["description"]["identifier"] == f"geometry.steelwater_utp.{name}")
                 ends = set()
                 for cube in model["bones"][0]["cubes"]:
                     for axis, (low, high) in enumerate(grid):
@@ -138,6 +139,26 @@ class CoreMetalTests(unittest.TestCase):
                                 self.assertEqual(cube["origin"][transverse], center - 3)
                                 self.assertEqual(cube["size"][transverse], 6)
                 self.assertEqual(ends, expected)
+
+    def test_misdirected_elbow_fails_validation(self):
+        """A valid model aimed at the wrong pair of neighbors cannot ship."""
+        path = self.root / utp.PACK / "behavior-pack/blocks/elbow_pipe.json"
+        data = utp.read_json(path)
+        first, second, *_ = data["minecraft:block"]["permutations"]
+        first["components"] = second["components"]
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "port or mounting geometry"):
+            utp.validate(self.root)
+
+    def test_bracket_must_touch_the_selected_support_face(self):
+        """A plate that leaves a gap at the wall cannot ship."""
+        path = self.root / utp.PACK / "resource-pack/models/blocks/supported_straight_pipe.geo.json"
+        data = utp.read_json(path)
+        plate = data["minecraft:geometry"][0]["bones"][0]["cubes"][-1]
+        plate["origin"][2] -= 1
+        path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "bounds must enclose"):
+            utp.validate(self.root)
 
 
 if __name__ == "__main__":

@@ -46,6 +46,8 @@ Capture actual Minecraft screenshots of the eight samples, room interior, and br
 
 ## Milestone 2 prototype station
 
-Import `underground-tech-pack-0.1.2-dev.mcaddon` in a new dedicated test world. Enable cheats and activate all three packs. Run `/tp @s 88 90 5` to load the area, then `/function utp/m2`.
+Import `underground-tech-pack-0.1.3-dev.mcaddon` in a new dedicated test world. Enable cheats and activate all three packs. Run `/tp @s 88 90 5` to load the area, then `/function utp/m2`.
 
 The command replaces x=80–96, y=79–86, z=0–14. It lays out a sample row and horizontal and vertical joins beside the M1 navy wall, grated floor, and ceiling panels. Use the supplied stacks to test hand placement independently of the command-set states. Record observations in the [M2 prototype checklist](../../addons/underground-tech-pack/tests/m2-prototype.md).
+
+The sample grid at x=82,85,88,91 uses headings north, east, south and west. At z=3 it shows horizontal bends, at z=5 downward bends, and at z=7 upward bends. The supported runs use the wall at z=10, floor at y=79, and ceiling at y=85. On the tested Android setup, press **Enter** to submit slash commands.
